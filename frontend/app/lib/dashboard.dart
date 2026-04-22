@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
-// Grid layout breakpoints
+// Design tokens
 const double _desktopBreakpoint = 1200;
 const double _tabletBreakpoint = 800;
+const double _cardBorderRadius = 16;
+const double _cardElevation = 4;
+const double _chipBorderRadius = 12;
 
 class Dashboard extends StatefulWidget {
   const Dashboard({Key? key}) : super(key: key);
@@ -25,57 +28,81 @@ class _DashboardState extends State<Dashboard> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      elevation: 0,
+      elevation: 1,
       backgroundColor: Colors.white,
       title: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(8),
+              gradient: LinearGradient(
+                colors: [Colors.blue.shade600, Colors.blue.shade400],
+              ),
+              borderRadius: BorderRadius.circular(_chipBorderRadius),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.withAlpha(100),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                )
+              ],
             ),
-            child: const Icon(Icons.report_problem, color: Colors.white, size: 24),
+            child: const Icon(Icons.emergency, color: Colors.white, size: 24),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'AI Crisis Assist',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.grey[900],
                 ),
               ),
               Text(
                 'Emergency Reports Dashboard',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.grey[600],
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Colors.grey[500],
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
-        ],
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          child: Center(
-            child: Text(
-              'Real-time Updates',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.green[600],
-                fontWeight: FontWeight.w600,
-              ),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.green.shade200),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade500,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Live',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.green.shade700,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 24),
+        ],
+      ),
     );
   }
 
@@ -86,17 +113,14 @@ class _DashboardState extends State<Dashboard> {
           .orderBy('timestamp', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
-        // Loading state
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _buildLoadingState();
         }
 
-        // Error state
         if (snapshot.hasError) {
           return _buildErrorState(snapshot.error.toString());
         }
 
-        // No data
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return _buildEmptyState();
         }
@@ -105,30 +129,14 @@ class _DashboardState extends State<Dashboard> {
 
         return SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
-                Text(
-                  'Recent Reports',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey[800],
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '${reports.length} emergency report${reports.length == 1 ? '' : 's'} received',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
-                ),
-                SizedBox(height: 32),
-
-                // Grid
+                _buildHeader(context, reports.length),
+                const SizedBox(height: 40),
                 _buildReportsGrid(context, reports),
+                const SizedBox(height: 40),
               ],
             ),
           ),
@@ -137,16 +145,66 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
+  Widget _buildHeader(BuildContext context, int count) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Recent Reports',
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w900,
+            color: Colors.grey[900],
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue.shade200),
+              ),
+              child: Text(
+                '$count Report${count == 1 ? '' : 's'}',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.blue.shade700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Critical AI Analysis Ongoing',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildReportsGrid(BuildContext context, List<QueryDocumentSnapshot> reports) {
     final screenWidth = MediaQuery.of(context).size.width;
     int crossAxisCount;
+    double childAspectRatio;
 
     if (screenWidth >= _desktopBreakpoint) {
       crossAxisCount = 3;
+      childAspectRatio = 0.95;
     } else if (screenWidth >= _tabletBreakpoint) {
       crossAxisCount = 2;
+      childAspectRatio = 1.0;
     } else {
       crossAxisCount = 1;
+      childAspectRatio = 1.1;
     }
 
     return GridView.builder(
@@ -154,9 +212,9 @@ class _DashboardState extends State<Dashboard> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        childAspectRatio: 1.1,
-        crossAxisSpacing: 24,
-        mainAxisSpacing: 24,
+        childAspectRatio: childAspectRatio,
+        crossAxisSpacing: 28,
+        mainAxisSpacing: 28,
       ),
       itemCount: reports.length,
       itemBuilder: (context, index) {
@@ -171,20 +229,29 @@ class _DashboardState extends State<Dashboard> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
-            width: 48,
-            height: 48,
+          SizedBox(
+            width: 56,
+            height: 56,
             child: CircularProgressIndicator(
-              strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+              strokeWidth: 3.5,
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade600),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           Text(
             'Loading reports...',
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey[600],
+              fontWeight: FontWeight.w600,
+              color: Colors.grey[700],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Fetching real-time emergency data',
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.grey[500],
             ),
           ),
         ],
@@ -197,18 +264,25 @@ class _DashboardState extends State<Dashboard> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 64,
-            color: Colors.grey[300],
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.inbox_outlined,
+              size: 56,
+              color: Colors.blue.shade200,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           Text(
-            'No reports yet',
+            'No Reports Yet',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[600],
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.grey[800],
             ),
           ),
           const SizedBox(height: 8),
@@ -229,29 +303,37 @@ class _DashboardState extends State<Dashboard> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: 64,
-            color: Colors.red[300],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Error loading reports',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.red[700],
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.error_outline,
+              size: 56,
+              color: Colors.red.shade300,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 24),
+          Text(
+            'Error Loading Reports',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.red.shade800,
+            ),
+          ),
+          const SizedBox(height: 12),
           SizedBox(
             width: 400,
             child: Text(
               error,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 color: Colors.grey[600],
+                height: 1.6,
               ),
             ),
           ),
@@ -261,8 +343,8 @@ class _DashboardState extends State<Dashboard> {
   }
 }
 
-/// Individual report card widget
-class ReportCard extends StatelessWidget {
+/// Modern report card widget
+class ReportCard extends StatefulWidget {
   final Map<String, dynamic> data;
 
   const ReportCard({
@@ -271,165 +353,302 @@ class ReportCard extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<ReportCard> createState() => _ReportCardState();
+}
+
+class _ReportCardState extends State<ReportCard> with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Severity badge (AI-classified)
-            _buildSeverityBadge(),
-            const SizedBox(height: 12),
-
-            // Title
-            Text(
-              data['title'] ?? 'No Title',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Colors.grey,
+    return FadeTransition(
+      opacity: _animationController,
+      child: SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
+            .animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut)),
+        child: Card(
+          elevation: _cardElevation,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_cardBorderRadius),
+          ),
+          shadowColor: Colors.grey.withAlpha(120),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_cardBorderRadius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white, Colors.grey.shade50],
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Severity badge (Chip style)
+                  _buildSeverityChip(),
+                  const SizedBox(height: 16),
 
-            // Description
-            Text(
-              data['description'] ?? 'No description',
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey[600],
-                height: 1.5,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-
-            // AI Explanation (if available)
-            if (data['explanation'] != null && (data['explanation'] as String).isNotEmpty)
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.blue[200]!,
-                    width: 1,
+                  // Title
+                  Text(
+                    widget.data['title'] ?? 'No Title',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.grey[900],
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.lightbulb_outline, size: 16, color: Colors.blue[600]),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        data['explanation'],
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.blue[800],
-                          height: 1.4,
+                  const SizedBox(height: 10),
+
+                  // Description
+                  Text(
+                    widget.data['description'] ?? 'No description',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[700],
+                      height: 1.6,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // AI Explanation (if available)
+                  if (widget.data['explanation'] != null &&
+                      (widget.data['explanation'] as String).isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: widget.data['severity'] == 'pending'
+                            ? Colors.blue.shade50
+                            : Colors.blue.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.blue.shade200,
+                          width: 1.5,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.blue.withAlpha(50),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          )
+                        ],
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: widget.data['severity'] == 'pending'
+                                ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.blue.shade600,
+                                ),
+                              ),
+                            )
+                                : Icon(
+                              Icons.auto_awesome,
+                              size: 16,
+                              color: Colors.blue.shade600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              widget.data['explanation'],
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.blue.shade800,
+                                height: 1.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
 
-            const SizedBox(height: 12),
+                  const Spacer(),
 
-            // Location (if exists)
-            if (data['location'] != null && (data['location'] as String).isNotEmpty)
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.location_on, size: 14, color: Colors.grey[500]),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          data['location'],
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey[600],
+                  // Location (if exists)
+                  if (widget.data['location'] != null &&
+                      (widget.data['location'] as String).isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          Icon(Icons.location_on, size: 14, color: Colors.grey[500]),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              widget.data['location'],
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        ],
+                      ),
+                    ),
+
+                  // Footer: Timestamp
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _formatTimestamp(widget.data['timestamp']),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey[500],
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          (widget.data['status'] ?? 'pending').toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.grey[700],
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
                 ],
               ),
-
-            // Footer: Timestamp
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Text(
-                _formatTimestamp(data['timestamp']),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[500],
-                ),
-              ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSeverityBadge() {
-    final severity = data['severity'] ?? 'low';
+  Widget _buildSeverityChip() {
+    final severity = widget.data['severity'] ?? 'low';
     final Color badgeColor;
     final Color textColor;
+    final Color borderColor;
     final IconData iconData;
+    final String label;
+    final bool isAnalyzing = severity == 'pending';
 
     switch (severity) {
+      case 'pending':
+        badgeColor = Colors.blue.shade50;
+        textColor = Colors.blue.shade800;
+        borderColor = Colors.blue.shade300;
+        iconData = Icons.hourglass_bottom;
+        label = 'Analyzing...';
+        break;
       case 'high':
-        badgeColor = Colors.red[100]!;
-        textColor = Colors.red[800]!;
-        iconData = Icons.priority_high;
+        badgeColor = Colors.red.shade50;
+        textColor = Colors.red.shade800;
+        borderColor = Colors.red.shade300;
+        iconData = Icons.local_fire_department;
+        label = 'High Severity';
         break;
       case 'medium':
-        badgeColor = Colors.orange[100]!;
-        textColor = Colors.orange[800]!;
-        iconData = Icons.warning;
+        badgeColor = Colors.orange.shade50;
+        textColor = Colors.orange.shade800;
+        borderColor = Colors.orange.shade300;
+        iconData = Icons.warning_rounded;
+        label = 'Medium Severity';
+        break;
+      case 'error':
+      case 'unknown':
+        badgeColor = Colors.purple.shade50;
+        textColor = Colors.purple.shade800;
+        borderColor = Colors.purple.shade300;
+        iconData = Icons.error_outline;
+        label = 'Analysis Failed';
         break;
       case 'low':
       default:
-        badgeColor = Colors.green[100]!;
-        textColor = Colors.green[800]!;
-        iconData = Icons.check_circle;
+        badgeColor = Colors.green.shade50;
+        textColor = Colors.green.shade800;
+        borderColor = Colors.green.shade300;
+        iconData = Icons.check_circle_rounded;
+        label = 'Low Severity';
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: badgeColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(_chipBorderRadius),
+        border: Border.all(color: borderColor, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: badgeColor.withAlpha(200),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          )
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(iconData, size: 14, color: textColor),
-          const SizedBox(width: 6),
+          if (isAnalyzing)
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(textColor),
+              ),
+            )
+          else
+            Icon(iconData, size: 16, color: textColor),
+          const SizedBox(width: 8),
           Text(
-            '${severity[0].toUpperCase()}${severity.substring(1)} Severity',
+            label,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: textColor,
-              letterSpacing: 0.3,
+              letterSpacing: 0.4,
             ),
           ),
         ],

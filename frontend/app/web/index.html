@@ -31,6 +31,7 @@
 
   <title>app</title>
   <link rel="manifest" href="manifest.json">
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY"></script>
 </head>
 <body>
   <!--
@@ -41,6 +42,32 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    async function loadFlutterApp() {
+      // Remove stale service-worker caches so users always get the latest build.
+      if ('serviceWorker' in navigator) {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(
+            registrations.map((registration) => registration.unregister()),
+          );
+        } catch (_) {}
+      }
+
+      if ('caches' in window) {
+        try {
+          const cacheKeys = await caches.keys();
+          await Promise.all(cacheKeys.map((key) => caches.delete(key)));
+        } catch (_) {}
+      }
+
+      const bootstrapScript = document.createElement('script');
+      bootstrapScript.src = 'flutter_bootstrap.js';
+      bootstrapScript.async = true;
+      document.body.appendChild(bootstrapScript);
+    }
+
+    loadFlutterApp();
+  </script>
 </body>
 </html>

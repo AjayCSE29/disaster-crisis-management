@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // For now, allow open reads and writes for the picture feature.
+      // In production, you would restrict writes to authenticated users/admins.
+      allow read, write: if true;
+    }
+  }
+}

@@ -3,6 +3,7 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'config.dart';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -41,7 +42,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCA2nk8iiOffgziQPGClrGq8kUO9Fup9F0',
+    apiKey: AppConfig.firebaseWebApiKey,
     appId: '1:892561567773:web:29eba1778c38ff1574d6f4',
     messagingSenderId: '892561567773',
     projectId: 'disaster-crisis-manageme-adeea',
@@ -51,7 +52,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyA_3I-5fwM4_ouZ1MovaDGqLlQGHmxCLRk',
+    apiKey: AppConfig.firebaseAndroidApiKey,
     appId: '1:892561567773:android:2f514aa497d9229474d6f4',
     messagingSenderId: '892561567773',
     projectId: 'disaster-crisis-manageme-adeea',
@@ -59,7 +60,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNLuojnRcQebG0neOOb3xgdbg78Vv1MoQ',
+    apiKey: AppConfig.firebaseIosApiKey,
     appId: '1:892561567773:ios:23784399bb24370074d6f4',
     messagingSenderId: '892561567773',
     projectId: 'disaster-crisis-manageme-adeea',
@@ -68,7 +69,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCNLuojnRcQebG0neOOb3xgdbg78Vv1MoQ',
+    apiKey: AppConfig.firebaseMacosApiKey,
     appId: '1:892561567773:ios:23784399bb24370074d6f4',
     messagingSenderId: '892561567773',
     projectId: 'disaster-crisis-manageme-adeea',
@@ -77,7 +78,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCA2nk8iiOffgziQPGClrGq8kUO9Fup9F0',
+    apiKey: AppConfig.firebaseWebApiKey,
     appId: '1:892561567773:web:2d13e655086efc8874d6f4',
     messagingSenderId: '892561567773',
     projectId: 'disaster-crisis-manageme-adeea',
