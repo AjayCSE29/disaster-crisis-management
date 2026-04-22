@@ -1,0 +1,17 @@
+// This is an example configuration file.
+// Copy to config.dart and fill in your actual API keys from Google Cloud Console
+// NEVER commit config.dart with real API keys to version control
+
+class AppConfig {
+  // Firebase API Keys - Get from Firebase Console
+  static const String firebaseWebApiKey = 'YOUR_FIREBASE_WEB_API_KEY';
+  static const String firebaseAndroidApiKey = 'YOUR_FIREBASE_ANDROID_API_KEY';
+  static const String firebaseIosApiKey = 'YOUR_FIREBASE_IOS_API_KEY';
+  static const String firebaseMacosApiKey = 'YOUR_FIREBASE_MACOS_API_KEY';
+
+  // Google Maps API Key - Get from Google Cloud Console
+  static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
+
+  // Admin Credentials - Use secure environment variables
+  static const String adminPassword = 'YOUR_ADMIN_PASSWORD';
+}

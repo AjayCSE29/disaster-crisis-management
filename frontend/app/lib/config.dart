@@ -1,13 +1,13 @@
 class AppConfig {
-  // Firebase API Keys
-  static const String firebaseWebApiKey = 'AIzaSyCA2nk8iiOffgziQPGClrGq8kUO9Fup9F0';
-  static const String firebaseAndroidApiKey = 'AIzaSyA_3I-5fwM4_ouZ1MovaDGqLlQGHmxCLRk';
-  static const String firebaseIosApiKey = 'AIzaSyCNLuojnRcQebG0neOOb3xgdbg78Vv1MoQ';
-  static const String firebaseMacosApiKey = 'AIzaSyCNLuojnRcQebG0neOOb3xgdbg78Vv1MoQ';
+  // Firebase API Keys - Load from environment variables
+  static const String firebaseWebApiKey = 'YOUR_FIREBASE_WEB_API_KEY';
+  static const String firebaseAndroidApiKey = 'YOUR_FIREBASE_ANDROID_API_KEY';
+  static const String firebaseIosApiKey = 'YOUR_FIREBASE_IOS_API_KEY';
+  static const String firebaseMacosApiKey = 'YOUR_FIREBASE_MACOS_API_KEY';
 
-  // Google Maps API Key
-  static const String googleMapsApiKey = 'AIzaSyCA2nk8iiOffgziQPGClrGq8kUO9Fup9F0';
+  // Google Maps API Key - Load from environment variables
+  static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
 
-  // Admin Credentials
-  static const String adminPassword = 'password';
+  // Admin Credentials - Load from environment variables
+  static const String adminPassword = 'YOUR_ADMIN_PASSWORD';
 }
